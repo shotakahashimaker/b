@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>英語問題メーカー</title>
+  <style>
+    :root {
+      --bg: #f5f7fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --secondary: #4b5563;
+      --secondary-hover: #374151;
+      --success-bg: #ecfdf5;
+      --success-border: #a7f3d0;
+      --danger: #b91c1c;
+      --chip-bg: #e8eefc;
+      --chip-border: #bfd3ff;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.05);
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 2rem;
+    }
+
+    h2 {
+      margin: 0 0 12px;
+      font-size: 1.3rem;
+    }
+
+    p { margin: 0 0 12px; }
+
+    .muted { color: var(--muted); }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+    }
+
+    .tab-button {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-button.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    label {
+      display: block;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    input[type="text"], textarea, select {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 1rem;
+      background: #fff;
+    }
+
+    textarea {
+      min-height: 150px;
+      resize: vertical;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 14px;
+    }
+
+    button {
+      border: none;
+      background: var(--primary);
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    button:hover { background: var(--primary-hover); }
+
+    button.secondary { background: var(--secondary); }
+    button.secondary:hover { background: var(--secondary-hover); }
+
+    .checkbox-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .problem-list {
+      display: grid;
+      gap: 16px;
+      margin-top: 14px;
+    }
+
+    .problem-item {
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      background: #fbfdff;
+    }
+
+    .problem-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
+    .problem-title { font-weight: 700; }
+
+    .word-bank, .option-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 8px 0 10px;
+    }
+
+    .chip {
+      background: var(--chip-bg);
+      border: 1px solid var(--chip-border);
+      color: #1e3a8a;
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-weight: 700;
+    }
+
+    .option {
+      display: block;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      margin-bottom: 8px;
+      font-weight: 600;
+    }
+
+    .answer {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--success-bg);
+      border: 1px solid var(--success-border);
+    }
+
+    .answer.visible { display: block; }
+
+    .warning {
+      color: var(--danger);
+      font-weight: 700;
+      margin-top: 10px;
+    }
+
+    code.inline {
+      background: #eef2ff;
+      padding: 2px 6px;
+      border-radius: 6px;
+      font-size: 0.95em;
+    }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+      .container { padding: 16px; }
+      h1 { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="card">
+      <h1>英語問題メーカー</h1>
+      <p>GitHub Pages でそのまま公開できる、単一ファイル版の問題作成ページです。</p>
+      <p class="muted">① 英文の並べ替え問題　② 空所補充の4択問題　の2機能を1ページにまとめています。</p>
+      <div class="tabs">
+        <button class="tab-button active" data-tab="scramble">並べ替え問題</button>
+        <button class="tab-button" data-tab="multiple-choice">4択問題</button>
+      </div>
+    </div>
+
+    <div id="scramble" class="panel active">
+      <div class="grid">
+        <div class="card">
+          <h2>入力</h2>
+          <label for="scrambleInput">英文を1行に1文ずつ入力</label>
+          <textarea id="scrambleInput" placeholder="I play soccer after school.&#10;She has lived in Hokkaido for ten years.&#10;We should protect the environment."></textarea>
+          <div class="controls">
+            <button id="generateScrambleBtn">並べ替え問題を作る</button>
+            <button id="sampleScrambleBtn" class="secondary">サンプルを入れる</button>
+            <button id="reshuffleScrambleBtn" class="secondary">再シャッフル</button>
+            <label class="checkbox-row"><input type="checkbox" id="scrambleNumbering" checked />問題番号を表示</label>
+          </div>
+          <div id="scrambleWarning" class="warning" style="display:none;"></div>
+        </div>
+
+        <div class="card">
+          <h2>使い方</h2>
+          <p>入力した英文を単語ごとに分割して、語順並べ替え問題に変換します。</p>
+          <p class="muted">句読点は単語に含めたまま扱います。1語だけの文は問題にしません。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="problem-head">
+          <div class="problem-title">作成された並べ替え問題</div>
+          <div class="controls" style="margin-top:0;">
+            <button id="showAllScrambleAnswersBtn" class="secondary">全ての答えを表示</button>
+            <button id="hideAllScrambleAnswersBtn" class="secondary">全ての答えを隠す</button>
+          </div>
+        </div>
+        <div id="scrambleList" class="problem-list"></div>
+      </div>
+    </div>
+
+    <div id="multiple-choice" class="panel">
+      <div class="grid">
+        <div class="card">
+          <h2>入力</h2>
+          <label for="mcSentenceInput">英文</label>
+          <textarea id="mcSentenceInput" placeholder="She plays the piano after dinner every day."></textarea>
+
+          <label for="mcTargetInput">空所にしたい部分</label>
+          <input id="mcTargetInput" type="text" placeholder="the piano" />
+
+          <label for="mcWrongOptionsInput">不正解の選択肢（1行に1つ、3つ入力）</label>
+          <textarea id="mcWrongOptionsInput" placeholder="the guitar&#10;the violin&#10;the drums"></textarea>
+
+          <div class="controls">
+            <button id="generateMcBtn">4択問題を作る</button>
+            <button id="sampleMcBtn" class="secondary">サンプルを入れる</button>
+            <label class="checkbox-row"><input type="checkbox" id="mcNumbering" checked />問題番号を表示</label>
+          </div>
+          <div id="mcWarning" class="warning" style="display:none;"></div>
+        </div>
+
+        <div class="card">
+          <h2>ルール</h2>
+          <p>英文中の指定部分を <code class="inline">( &nbsp; )</code> に置き換えて、4択問題を作成します。</p>
+          <p>正解は1つ、不正解は3つ必要です。</p>
+          <p class="muted">指定部分が英文中にない場合は問題を作れません。同じ語句が複数ある場合は最初の1か所を置き換えます。</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="problem-head">
+          <div class="problem-title">作成された4択問題</div>
+          <div class="controls" style="margin-top:0;">
+            <button id="showAllMcAnswersBtn" class="secondary">答えを表示</button>
+            <button id="hideAllMcAnswersBtn" class="secondary">答えを隠す</button>
+          </div>
+        </div>
+        <div id="mcList" class="problem-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const tabs = document.querySelectorAll('.tab-button');
+    const panels = document.querySelectorAll('.panel');
+
+    tabs.forEach(button => {
+      button.addEventListener('click', () => {
+        const target = button.dataset.tab;
+        tabs.forEach(btn => btn.classList.remove('active'));
+        panels.forEach(panel => panel.classList.remove('active'));
+        button.classList.add('active');
+        document.getElementById(target).classList.add('active');
+      });
+    });
+
+    function escapeHtml(text) {
+      return text
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function shuffleArray(array) {
+      const copied = [...array];
+      for (let i = copied.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copied[i], copied[j]] = [copied[j], copied[i]];
+      }
+      return copied;
+    }
+
+    function shuffleDifferent(words) {
+      if (words.length < 2) return [...words];
+      for (let i = 0; i < 15; i++) {
+        const shuffled = shuffleArray(words);
+        if (shuffled.join(' ') !== words.join(' ')) return shuffled;
+      }
+      return [...words];
+    }
+
+    const scrambleInput = document.getElementById('scrambleInput');
+    const scrambleList = document.getElementById('scrambleList');
+    const scrambleWarning = document.getElementById('scrambleWarning');
+    const scrambleNumbering = document.getElementById('scrambleNumbering');
+
+    let scrambleProblems = [];
+
+    function renderScrambleProblems() {
+      if (scrambleProblems.length === 0) {
+        scrambleList.innerHTML = '<p class="muted">ここに並べ替え問題が表示されます。</p>';
+        return;
+      }
+
+      scrambleList.innerHTML = scrambleProblems.map(problem => {
+        const title = scrambleNumbering.checked ? `問題 ${problem.id}` : '問題';
+        return `
+          <div class="problem-item">
+            <div class="problem-head">
+              <div class="problem-title">${title}</div>
+              <button class="secondary" onclick="toggleAnswer('scramble-answer-${problem.id}')">答えを表示 / 非表示</button>
+            </div>
+            <div class="word-bank">
+              ${problem.shuffled.map(word => `<span class="chip">${escapeHtml(word)}</span>`).join('')}
+            </div>
+            <div id="scramble-answer-${problem.id}" class="answer"><strong>答え:</strong> ${escapeHtml(problem.original)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function generateScrambleProblems() {
+      const raw = scrambleInput.value.trim();
+      if (!raw) {
+        scrambleWarning.style.display = 'block';
+        scrambleWarning.textContent = '英文を1文以上入力してください。';
+        scrambleProblems = [];
+        renderScrambleProblems();
+        return;
+      }
+
+      const lines = raw.split(/\n+/).map(line => line.trim()).filter(Boolean);
+      scrambleProblems = [];
+      let hasShortSentence = false;
+
+      lines.forEach((line, index) => {
+        const words = line.split(/\s+/).filter(Boolean);
+        if (words.length < 2) {
+          hasShortSentence = true;
+          return;
+        }
+        scrambleProblems.push({
+          id: index + 1,
+          original: line,
+          words,
+          shuffled: shuffleDifferent(words)
+        });
+      });
+
+      if (scrambleProblems.length === 0) {
+        scrambleWarning.style.display = 'block';
+        scrambleWarning.textContent = '2語以上の英文を入力してください。';
+      } else if (hasShortSentence) {
+        scrambleWarning.style.display = 'block';
+        scrambleWarning.textContent = '一部の文は1語だけだったため、問題から除外しました。';
+      } else {
+        scrambleWarning.style.display = 'none';
+        scrambleWarning.textContent = '';
+      }
+
+      renderScrambleProblems();
+    }
+
+    function reshuffleScrambleProblems() {
+      scrambleProblems = scrambleProblems.map(problem => ({
+        ...problem,
+        shuffled: shuffleDifferent(problem.words)
+      }));
+      renderScrambleProblems();
+    }
+
+    document.getElementById('generateScrambleBtn').addEventListener('click', generateScrambleProblems);
+    document.getElementById('reshuffleScrambleBtn').addEventListener('click', reshuffleScrambleProblems);
+    document.getElementById('sampleScrambleBtn').addEventListener('click', () => {
+      scrambleInput.value = [
+        'I play soccer after school.',
+        'She has lived in Hokkaido for ten years.',
+        'We should protect the environment.',
+        'My brother wants to be a doctor in the future.'
+      ].join('\n');
+      generateScrambleProblems();
+    });
+    scrambleNumbering.addEventListener('change', renderScrambleProblems);
+    document.getElementById('showAllScrambleAnswersBtn').addEventListener('click', () => {
+      document.querySelectorAll('#scramble .answer').forEach(el => el.classList.add('visible'));
+    });
+    document.getElementById('hideAllScrambleAnswersBtn').addEventListener('click', () => {
+      document.querySelectorAll('#scramble .answer').forEach(el => el.classList.remove('visible'));
+    });
+
+    const mcSentenceInput = document.getElementById('mcSentenceInput');
+    const mcTargetInput = document.getElementById('mcTargetInput');
+    const mcWrongOptionsInput = document.getElementById('mcWrongOptionsInput');
+    const mcList = document.getElementById('mcList');
+    const mcWarning = document.getElementById('mcWarning');
+    const mcNumbering = document.getElementById('mcNumbering');
+
+    let mcProblems = [];
+
+    function renderMcProblems() {
+      if (mcProblems.length === 0) {
+        mcList.innerHTML = '<p class="muted">ここに4択問題が表示されます。</p>';
+        return;
+      }
+
+      mcList.innerHTML = mcProblems.map(problem => {
+        const title = mcNumbering.checked ? `問題 ${problem.id}` : '問題';
+        return `
+          <div class="problem-item">
+            <div class="problem-head">
+              <div class="problem-title">${title}</div>
+              <button class="secondary" onclick="toggleAnswer('mc-answer-${problem.id}')">答えを表示 / 非表示</button>
+            </div>
+            <p>${escapeHtml(problem.question)}</p>
+            <div>
+              ${problem.options.map((option, index) => `<div class="option">${index + 1}. ${escapeHtml(option)}</div>`).join('')}
+            </div>
+            <div id="mc-answer-${problem.id}" class="answer"><strong>答え:</strong> ${escapeHtml(problem.correct)}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function generateMcProblem() {
+      const sentence = mcSentenceInput.value.trim();
+      const target = mcTargetInput.value.trim();
+      const wrongOptions = mcWrongOptionsInput.value
+        .split(/\n+/)
+        .map(item => item.trim())
+        .filter(Boolean);
+
+      mcWarning.style.display = 'none';
+      mcWarning.textContent = '';
+
+      if (!sentence || !target) {
+        mcWarning.style.display = 'block';
+        mcWarning.textContent = '英文と、空所にしたい部分の両方を入力してください。';
+        mcProblems = [];
+        renderMcProblems();
+        return;
+      }
+
+      if (!sentence.includes(target)) {
+        mcWarning.style.display = 'block';
+        mcWarning.textContent = '指定した部分が英文中に見つかりません。英文と完全に同じ形で入力してください。';
+        mcProblems = [];
+        renderMcProblems();
+        return;
+      }
+
+      if (wrongOptions.length !== 3) {
+        mcWarning.style.display = 'block';
+        mcWarning.textContent = '不正解の選択肢は3つ入力してください。';
+        mcProblems = [];
+        renderMcProblems();
+        return;
+      }
+
+      const allOptions = [target, ...wrongOptions];
+      const uniqueOptions = new Set(allOptions.map(option => option.trim()));
+      if (uniqueOptions.size !== 4) {
+        mcWarning.style.display = 'block';
+        mcWarning.textContent = '正解と不正解の選択肢が重ならないようにしてください。4つすべて別の選択肢にしてください。';
+        mcProblems = [];
+        renderMcProblems();
+        return;
+      }
+
+      const question = sentence.replace(target, '(      )');
+      const options = shuffleArray(allOptions);
+
+      mcProblems = [{
+        id: 1,
+        question,
+        correct: target,
+        options
+      }];
+      renderMcProblems();
+    }
+
+    document.getElementById('generateMcBtn').addEventListener('click', generateMcProblem);
+    document.getElementById('sampleMcBtn').addEventListener('click', () => {
+      mcSentenceInput.value = 'She plays the piano after dinner every day.';
+      mcTargetInput.value = 'the piano';
+      mcWrongOptionsInput.value = ['the guitar', 'the violin', 'the drums'].join('\n');
+      generateMcProblem();
+    });
+    mcNumbering.addEventListener('change', renderMcProblems);
+    document.getElementById('showAllMcAnswersBtn').addEventListener('click', () => {
+      document.querySelectorAll('#multiple-choice .answer').forEach(el => el.classList.add('visible'));
+    });
+    document.getElementById('hideAllMcAnswersBtn').addEventListener('click', () => {
+      document.querySelectorAll('#multiple-choice .answer').forEach(el => el.classList.remove('visible'));
+    });
+
+    window.toggleAnswer = function(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('visible');
+    };
+
+    renderScrambleProblems();
+    renderMcProblems();
+  </script>
+</body>
+</html>
